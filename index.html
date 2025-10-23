@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Tenant Investment Uganda</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Poppins', sans-serif;
+    min-height: 100vh;
+    color: #002d5b;
+    position: relative;
+    z-index: 0;
+    overflow-x: hidden;
+  }
+
+  /* Background image with dim effect and blue overlay */
+  body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: 
+      linear-gradient(135deg, rgba(168, 216, 255, 0.5), rgba(225, 243, 255, 0.5)),
+      url('https://i.ibb.co/XkbqYVGw/gurup.jpg') no-repeat center center;
+    background-size: cover;
+    opacity: 0.5;
+    z-index: -1;
+  }
+
+  .container {
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    width: 90%;
+    max-width: 400px;
+    text-align: center;
+    box-shadow: 0 0 15px rgba(0,0,0,0.1);
+    margin: 50px auto;
+  }
+
+  h1 { color: #0066cc; margin-bottom: 20px; }
+
+  input {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0;
+    border-radius: 10px;
+    border: 1px solid #ccc;
+    outline: none;
+  }
+
+  button {
+    background: #0066cc;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    margin-top: 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    width: 100%;
+  }
+
+  button:hover { background: #004c99; }
+
+  .link-btn {
+    background: transparent;
+    border: none;
+    color: #0066cc;
+    cursor: pointer;
+    text-decoration: underline;
+    font-size: 14px;
+  }
+
+  nav {
+    background: #0066cc;
+    display: flex;
+    justify-content: space-around;
+    padding: 10px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+  }
+
+  nav button { background: transparent; border: none; color: white; font-weight: bold; cursor: pointer; }
+
+  .dashboard, .plans, .deposit, .withdraw { display: none; padding: 20px; }
+
+  .card {
+    background: #f0f8ff;
+    border-radius: 15px;
+    padding: 20px;
+    margin: 15px;
+    text-align: center;
+    transition: 0.3s;
+    width: 30%;
+    display: inline-block;
+    vertical-align: top;
+    box-shadow: 0 0 8px rgba(0,0,0,0.1);
+  }
+
+  .card:hover { background: #cfe8ff; }
+
+  .card img {
+    width: 100%;
+    height: 150px;
+    border-radius: 10px;
+    object-fit: cover;
+  }
+
+  label { display: block; text-align: left; margin-bottom: 5px; font-size: 14px; }
+
+  #logoutBtn { background: crimson; font-weight: bold; border-radius: 5px; }
+
+  .message {
+    background: #e7f3ff;
+    border-left: 5px solid #0066cc;
+    padding: 10px;
+    margin-top: 10px;
+    border-radius: 10px;
+    color: #004c99;
+  }
+
+  @media screen and (max-width: 900px) { .card { width: 45%; margin: 10px; } }
+  @media screen and (max-width: 600px) { .card { width: 90%; margin: 10px auto; display: block; } }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="container" id="loginContainer">
+  <h1>Tenant Investment Login</h1>
+  <input type="text" id="loginUsername" placeholder="Enter your username" required>
+  <input type="password" id="loginPassword" placeholder="Enter your password" required>
+  <button onclick="login()">Login</button>
+  <p>Don’t have an account?</p>
+  <button class="link-btn" onclick="showRegister()">Create new account</button>
+</div>
+
+<!-- REGISTER -->
+<div class="container" id="registerContainer" style="display:none;">
+  <h1>Create Account</h1>
+  <input type="text" id="regUsername" placeholder="Enter username" required>
+  <input type="text" id="regPhone" placeholder="Enter phone number (10 digits)" maxlength="10" required>
+  <input type="password" id="regPassword" placeholder="Enter password" required>
+  <input type="password" id="regConfirm" placeholder="Confirm password" required>
+  <button onclick="register()">Register</button>
+  <button class="link-btn" onclick="showLogin()">Back to login</button>
+</div>
+
+<!-- DASHBOARD -->
+<div class="dashboard" id="dashboard">
+  <nav>
+    <button onclick="showSection('dashboard')">Dashboard</button>
+    <button onclick="showSection('plans')">Plans</button>
+    <button onclick="showSection('deposit')">Deposit</button>
+    <button onclick="showSection('withdraw')">Withdraw</button>
+    <button id="logoutBtn" onclick="logout()">Logout</button>
+  </nav>
+  <h1>Welcome, <span id="displayUser"></span></h1>
+  <div style="text-align:center;">
+    <div class="card" style="width:90%;max-width:400px;">
+      <h2>Account Balance</h2>
+      <h3 id="balance">UGX 0</h3>
+    </div>
+    <div class="card" style="width:90%;max-width:400px;">
+      <h2>Total Profit (12%)</h2>
+      <h3 id="profit">UGX 0</h3>
+    </div>
+    <div class="card" style="width:90%; max-width:400px;">
+      <h2>Your Referral Link</h2>
+      <input type="text" id="referralLink" readonly style="width:100%; padding:8px; border-radius:5px; border:1px solid #ccc;">
+      <p>Share this link to earn 10% of your referrals' deposits!</p>
+    </div>
+    <div class="card" style="width:90%; max-width:400px;">
+      <h2>Your Referrals (<span id="referralCount">0</span>)</h2>
+      <ul id="referralList" style="text-align:left; padding-left:20px;"></ul>
+      <p>Total Referral Bonus: UGX <span id="referralBonus">0</span></p>
+    </div>
+  </div>
+</div>
+
+<!-- PLANS -->
+<div class="plans" id="plans">
+  <nav>
+    <button onclick="showSection('dashboard')">Dashboard</button>
+    <button onclick="showSection('plans')">Plans</button>
+    <button onclick="showSection('deposit')">Deposit</button>
+    <button onclick="showSection('withdraw')">Withdraw</button>
+    <button id="logoutBtn" onclick="logout()">Logout</button>
+  </nav>
+  <h1>Investment Plans</h1>
+  <div id="planList"></div>
+</div>
+
+<!-- DEPOSIT -->
+<div class="deposit" id="deposit">
+  <nav>
+    <button onclick="showSection('dashboard')">Dashboard</button>
+    <button onclick="showSection('plans')">Plans</button>
+    <button onclick="showSection('deposit')">Deposit</button>
+    <button onclick="showSection('withdraw')">Withdraw</button>
+    <button id="logoutBtn" onclick="logout()">Logout</button>
+  </nav>
+  <h1>Deposit Funds</h1>
+  <div class="message">
+    <p>Send money to <b>0792302607</b></p>
+    <p>Names: <b>Dorothy</b></p>
+    <p>After sending, enter your transaction ID below. Minimum deposit: UGX 10,000</p>
+  </div>
+  <label>Transaction ID</label>
+  <input type="text" id="transactionId" placeholder="Enter your transaction ID">
+  <label>Amount Deposited (UGX)</label>
+  <input type="number" id="depositAmount" placeholder="Enter amount">
+  <button onclick="submitDeposit()">Submit Deposit</button>
+  <p id="depositMsg"></p>
+</div>
+
+<!-- WITHDRAW -->
+<div class="withdraw" id="withdraw">
+  <nav>
+    <button onclick="showSection('dashboard')">Dashboard</button>
+    <button onclick="showSection('plans')">Plans</button>
+    <button onclick="showSection('deposit')">Deposit</button>
+    <button onclick="showSection('withdraw')">Withdraw</button>
+    <button id="logoutBtn" onclick="logout()">Logout</button>
+  </nav>
+  <h1>Withdraw Funds</h1>
+  <label>Amount (UGX)</label>
+  <input type="number" id="withdrawAmount" placeholder="Enter amount">
+  <label>Mobile Number</label>
+  <input type="text" id="withdrawNumber" placeholder="Enter mobile number">
+  <label>Account Name</label>
+  <input type="text" id="withdrawName" placeholder="Enter account name">
+  <button onclick="withdraw()">Submit</button>
+  <p id="withdrawMsg"></p>
+</div>
+
+<script>
+  const plans = [
+    { amount: 10000, img: "https://i.ibb.co/xqRWt1tG/IMG-20251023-WA0198.jpg" },
+    { amount: 20000, img: "https://i.ibb.co/KzGKrNDY/IMG-20251023-WA0197.jpg" },
+    { amount: 30000, img: "https://i.ibb.co/C3FP6CjH/IMG-20251023-WA0196.jpg" },
+    { amount: 40000, img: "https://i.ibb.co/0RZsfhcr/IMG-20251023-WA0195.jpg" },
+    { amount: 50000, img: "https://i.ibb.co/BKLdrvZ0/IMG-20251023-WA0194.jpg" },
+    { amount: 60000, img: "https://i.ibb.co/nqYVXcDH/IMG-20251023-WA0193.jpg" },
+    { amount: 70000, img: "https://i.ibb.co/yn6k5Gzy/IMG-20251023-WA0191.jpg" },
+    { amount: 80000, img: "https://i.ibb.co/qHkrH4N/IMG-20251023-WA0190.jpg" },
+    { amount: 90000, img: "https://i.ibb.co/ymck41tT/IMG-20251023-WA0189.jpg" },
+    { amount: 100000, img: "https://i.ibb.co/xqJkLdFQ/IMG-20251023-WA0187.jpg" }
+  ];
+
+  const planList = document.getElementById("planList");
+  plans.forEach(plan => {
+    const div = document.createElement("div");
+    div.className = "card";
+    div.innerHTML = `
+      <img src="${plan.img}" alt="Plan ${plan.amount}">
+      <h3>UGX ${plan.amount}</h3>
+      <p>Profit: 12% = UGX ${(plan.amount * 0.12).toFixed(0)}</p>
+      <button onclick="invest(${plan.amount})">Invest Now</button>
+    `;
+    planList.appendChild(div);
+  });
+
+  function showRegister() { document.getElementById("loginContainer").style.display="none"; document.getElementById("registerContainer").style.display="block"; }
+  function showLogin() { document.getElementById("registerContainer").style.display="none"; document.getElementById("loginContainer").style.display="block"; }
+
+  function register(){
+    const username=document.getElementById("regUsername").value.trim();
+    const phone=document.getElementById("regPhone").value.trim();
+    const password=document.getElementById("regPassword").value;
+    const confirm=document.getElementById("regConfirm").value;
+    if(!username||!phone||!password||!confirm) return alert("All fields are required.");
+    if(!/^[0-9]{10}$/.test(phone)) return alert("Phone must be 10 digits.");
+    if(password!==confirm) return alert("Passwords do not match.");
+
+    const urlParams=new URLSearchParams(window.location.search);
+    const ref=urlParams.get("ref");
+
+    let allUsers=JSON.parse(localStorage.getItem("allUsers"))||{};
+    const userData={username,phone,password,balance:3000,profit:0,investments:[],referrals:[],referralBonus:0,referredBy:ref||null};
+    allUsers[username]=userData;
+    if(ref && allUsers[ref]) allUsers[ref].referrals.push(username);
+
+    localStorage.setItem("allUsers",JSON.stringify(allUsers));
+    localStorage.setItem("userData",JSON.stringify(userData));
+    alert("Account created! UGX 3,000 welcome bonus added.");
+    showLogin();
+  }
+
+  function login(){
+    const username=document.getElementById("loginUsername").value.trim();
+    const password=document.getElementById("loginPassword").value;
+    const data=JSON.parse(localStorage.getItem("userData"));
+    if(!data) return alert("No account found.");
+    if(data.username!==username||data.password!==password) return alert("Incorrect username or password.");
+    document.getElementById("displayUser").innerText=username;
+    document.getElementById("loginContainer").style.display="none";
+    document.getElementById("dashboard").style.display="block";
+    updateDashboard(); checkMidnightPayment(); showReferral();
+  }
+
+  function logout(){ location.reload(); }
+  function showSection(section){ document.querySelectorAll('.dashboard,.plans,.deposit,.withdraw').forEach(s=>s.style.display='none'); document.getElementById(section).style.display='block'; }
+
+  function updateDashboard(){
+    const data=JSON.parse(localStorage.getItem("userData"));
+    document.getElementById("balance").innerText="UGX "+data.balance.toFixed(0);
+    document.getElementById("profit").innerText="UGX "+data.profit.toFixed(0);
+  }
+
+  function invest(amount){
+    const data=JSON.parse(localStorage.getItem("userData"));
+    if(data.balance<amount){ alert("Insufficient balance."); return; }
+    data.balance-=amount;
+    data.investments.push({ amount,date:new Date().toISOString() });
+    localStorage.setItem("userData",JSON.stringify(data));
+    updateDashboard();
+    alert(`You invested UGX ${amount}. You will earn 12% profit by midnight.`);
+  }
+
+  function submitDeposit(){
+    const txId=document.getElementById("transactionId").value.trim();
+    const amount=parseFloat(document.getElementById("depositAmount").value);
+    if(!txId||!amount) return alert("Enter Transaction ID and amount.");
+    if(amount<10000) return alert("Minimum deposit UGX 10,000.");
+    const data=JSON.parse(localStorage.getItem("userData"));
+    data.balance+=amount;
+
+    if(data.referredBy){
+      let allUsers=JSON.parse(localStorage.getItem("allUsers"))||{};
+      let referrer=allUsers[data.referredBy];
+      if(referrer){
+        const bonus=amount*0.10;
+        referrer.balance+=bonus;
+        referrer.referralBonus=(referrer.referralBonus||0)+bonus;
+        allUsers[data.referredBy]=referrer;
+        localStorage.setItem("allUsers",JSON.stringify(allUsers));
+      }
+    }
+
+    localStorage.setItem("userData",JSON.stringify(data));
+    updateDashboard(); showReferral();
+    document.getElementById("depositMsg").innerText=`Deposit UGX ${amount} confirmed (TxID: ${txId})`;
+  }
+
+  function withdraw(){
+    const amt=parseFloat(document.getElementById("withdrawAmount").value);
+    const num=document.getElementById("withdrawNumber").value;
+    const name=document.getElementById("withdrawName").value;
+    const data=JSON.parse(localStorage.getItem("userData"));
+    if(!amt||!num||!name) return alert("Fill all fields.");
+    if(amt<4000) return alert("Minimum withdrawal UGX 4,000.");
+    if(amt>data.balance) return alert("Insufficient balance.");
+    data.balance-=amt;
+    localStorage.setItem("userData",JSON.stringify(data));
+    updateDashboard();
+    document.getElementById("withdrawMsg").innerText=`Withdraw UGX ${amt} sent for ${name} (${num})`;
+  }
+
+  function checkMidnightPayment(){
+    setInterval(()=>{
+      const now=new Date();
+      if(now.getHours()===0 && now.getMinutes()===0 && now.getSeconds()<10){
+        const data=JSON.parse(localStorage.getItem("userData"));
+        let totalProfit=0;
+        data.investments.forEach(inv=>{ const profit=inv.amount*0.12; totalProfit+=profit; data.balance+=profit; });
+        data.profit+=totalProfit;
+        data.investments=[];
+        localStorage.setItem("userData",JSON.stringify(data));
+        updateDashboard();
+        alert(`Automatic profit of UGX ${totalProfit.toFixed(0)} added at midnight.`);
+      }
+    },5000);
+  }
+
+  function showReferral(){
+    const data=JSON.parse(localStorage.getItem("userData"));
+    document.getElementById("referralLink").value=`${location.origin}${location.pathname}?ref=${data.username}`;
+    document.getElementById("referralCount").innerText=data.referrals.length;
+    document.getElementById("referralBonus").innerText=data.referralBonus.toFixed(0);
+    const list=document.getElementById("referralList");
+    list.innerHTML="";
+    data.referrals.forEach(r=>{
+      const li=document.createElement("li");
+      li.innerText=r;
+      list.appendChild(li);
+    });
+  }
+</script>
+</body>
+</html>
